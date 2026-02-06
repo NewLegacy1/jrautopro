@@ -1,0 +1,119 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --void: #050505;
+  --lime: #BEF264;
+  --amber: #F59E0B;
+  --beam-size: 400px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--void);
+  color: #e5e5e5;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Mobile: safe area for notched devices, tap highlight */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .pb-safe {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+}
+@media (hover: none) {
+  a, button {
+    -webkit-tap-highlight-color: rgba(190, 242, 100, 0.15);
+  }
+}
+
+/* 1px grid shimmer background */
+.bg-grid-terminal {
+  background-color: var(--void);
+  background-image: 
+    linear-gradient(to right, rgba(190, 242, 100, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(190, 242, 100, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+  animation: grid-shimmer 8s ease-in-out infinite;
+}
+
+@keyframes grid-shimmer {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.85; }
+}
+
+/* Cursor-following light beam */
+.light-beam {
+  position: fixed;
+  width: var(--beam-size);
+  height: var(--beam-size);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(190, 242, 100, 0.08) 0%,
+    rgba(245, 158, 11, 0.04) 30%,
+    transparent 70%
+  );
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  z-index: 0;
+  transition: opacity 0.2s ease;
+}
+
+/* Border beam animation for CTA */
+@keyframes border-beam {
+  0% { --angle: 0deg; }
+  100% { --angle: 360deg; }
+}
+
+.cta-border-beam {
+  position: relative;
+  background: var(--void);
+  border: 1px solid rgba(190, 242, 100, 0.4); /* fallback when @property not supported */
+}
+.cta-border-beam::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(from var(--angle), var(--lime), var(--amber), var(--lime));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: border-beam-spin 3s linear infinite;
+}
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes border-beam-spin {
+  to { --angle: 360deg; }
+}
+
+/* Marquee */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 40s linear infinite;
+}
+
+/* Prevent FOUC */
+.motion-reduce-none {
+  @media (prefers-reduced-motion: reduce) {
+    animation: none !important;
+  }
+}
